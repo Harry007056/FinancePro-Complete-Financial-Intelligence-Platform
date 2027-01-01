@@ -1,32 +1,72 @@
-
 import { useState } from "react";
-import Sidebar from "./components/Sidebar";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Header from "./components/Header";
-import FinancePages from "./page/FinancePages";
+import Sidebar from "./components/Sidebar";
+import Dashboard from "./pages/Dashboard";
+import Calculators from "./pages/Calculators";
+import PersonalFinance from "./pages/PersonalFinance";
+import Investments from "./pages/Investments";
+import Education from "./pages/Education";
+import Assistant from "./pages/Assistant";
+import Settings from "./pages/Settings";
 
-function App() {
-  const [activePage, setActivePage] = useState("Dashboard");
+function AppLayout() {
+  const [light, setLight] = useState(
+    () => localStorage.getItem("financepro-theme") === "light",
+  );
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => localStorage.getItem("financepro-sidebar-collapsed") === "true",
+  );
+
+  function toggleTheme() {
+    setLight((current) => {
+      const next = !current;
+      localStorage.setItem("financepro-theme", next ? "light" : "dark");
+      return next;
+    });
+  }
+
+  function toggleSidebar() {
+    setSidebarCollapsed((current) => {
+      const next = !current;
+      localStorage.setItem("financepro-sidebar-collapsed", String(next));
+      return next;
+    });
+  }
 
   return (
-    <div className="min-h-screen bg-[#080F1C] text-[#F8FAFC]">
-
-      <Sidebar
-        activePage={activePage}
-        setActivePage={setActivePage}
-      />
-
-      <main className="min-h-screen min-w-0 p-5 md:ml-64 md:p-8">
-        <div className="mx-auto max-w-7xl">
-          <Header />
-          <FinancePages activePage={activePage} />
-
-          <footer className="mt-12 border-t border-white/10 py-5 text-center text-xs text-slate-500">
-            © 2026 FinancePro. Learn finance. Make informed decisions.
-          </footer>
-        </div>
-
-      </main>
+    <div className={`app-shell${light ? " light-theme" : ""}${sidebarCollapsed ? " sidebar-is-collapsed" : ""}`}>
+      <Sidebar open={sidebarOpen} collapsed={sidebarCollapsed} onClose={() => setSidebarOpen(false)} onToggleCollapse={toggleSidebar} />
+      <div className="app-main">
+        <Header
+          light={light}
+          onToggleTheme={toggleTheme}
+          onMenuClick={() => setSidebarOpen((open) => !open)}
+        />
+        <main className="page-content">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/calculators" element={<Calculators />} />
+            <Route path="/finance" element={<PersonalFinance />} />
+            <Route path="/investments" element={<Investments />} />
+            <Route path="/education" element={<Education />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/settings" element={<Settings light={light} onToggleTheme={toggleTheme} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <footer className="app-footer">FinancePro · Your financial picture, made clearer. <span>Illustrative demo data · Not financial advice</span></footer>
+        </main>
+      </div>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppLayout />
+    </BrowserRouter>
   );
 }
 

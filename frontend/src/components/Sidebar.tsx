@@ -1,101 +1,71 @@
-
 import {
-  TrendingUp,
-  LayoutDashboard,
-  GraduationCap,
-  Wallet,
+  BookOpen,
   Calculator,
-  BriefcaseBusiness,
+  ChevronLeft,
+  CircleHelp,
+  LayoutDashboard,
   Settings,
   Sparkles,
+  TrendingUp,
+  WalletCards,
+  X,
 } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
-interface SidebarProps {
-  activePage: string;
-  setActivePage: (page: string) => void;
-}
-
-const navigation = [
-  { name: "Dashboard", icon: LayoutDashboard },
-  { name: "Learn Finance", icon: GraduationCap },
-  { name: "My Wallet", icon: Wallet },
-  { name: "Calculators", icon: Calculator },
-  { name: "Investments", icon: TrendingUp },
-  { name: "Business Finance", icon: BriefcaseBusiness },
+const links = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/calculators", label: "Calculators", icon: Calculator },
+  { to: "/finance", label: "Personal finance", icon: WalletCards },
+  { to: "/investments", label: "Investments", icon: TrendingUp },
+  { to: "/education", label: "Financial education", icon: BookOpen },
+  { to: "/assistant", label: "AI assistant", icon: Sparkles },
 ];
 
-function Sidebar({ activePage, setActivePage }: SidebarProps) {
+interface SidebarProps {
+  open: boolean;
+  collapsed: boolean;
+  onClose: () => void;
+  onToggleCollapse: () => void;
+}
+
+function Sidebar({ open, collapsed, onClose, onToggleCollapse }: SidebarProps) {
+  const profileName = localStorage.getItem("financepro-name") || "Alex Morgan";
   return (
-    <aside className="w-full shrink-0 border-b border-white/10 bg-[#101B2D] p-5 md:fixed md:inset-y-0 md:left-0 md:h-screen md:w-64 md:overflow-y-auto md:border-b-0 md:border-r">
-      {/* BRAND */}
-      <div className="mb-9 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#16A37A]">
-          <TrendingUp size={23} />
+    <>
+      <button className={`sidebar-backdrop${open ? " visible" : ""}`} aria-label="Close navigation" onClick={onClose} />
+      <aside className={`sidebar${open ? " sidebar-open" : ""}${collapsed ? " sidebar-collapsed" : ""}`}>
+        <div className="brand-row">
+          <span className="brand-mark"><TrendingUp size={20} strokeWidth={2.5} /></span>
+          <span className="brand-name">Finance<span>Pro</span><small>FINANCIAL INTELLIGENCE</small></span>
+          <button className="icon-button collapse-button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={onToggleCollapse}><ChevronLeft size={17} /></button>
+          <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={onClose}><X size={18} /></button>
         </div>
-
-        <div>
-          <h1 className="text-xl font-bold">
-            Finance<span className="text-[#16A37A]">Pro</span>
-          </h1>
-          <p className="text-xs text-slate-500">
-            Financial Intelligence
-          </p>
+        <div className="nav-label">Workspace</div>
+        <nav className="side-nav" aria-label="Main navigation">
+          {links.map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} onClick={onClose} title={collapsed ? label : undefined} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+              <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
+              {label === "AI assistant" && <span className="nav-new">NEW</span>}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="sidebar-spacer" />
+        <div className="sidebar-tip">
+          <div className="tip-icon"><CircleHelp size={17} /></div>
+          <strong>Small steps add up.</strong>
+          <p>Build a clearer picture of your money, one decision at a time.</p>
+          <NavLink to="/education" onClick={onClose}>Explore learning <ChevronLeft size={14} className="tip-arrow" /></NavLink>
         </div>
-      </div>
-
-      {/* NAVIGATION */}
-      <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-slate-500">
-        Main Menu
-      </p>
-
-      <nav className="grid grid-cols-2 gap-2 md:grid-cols-1">
-        {navigation.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <button
-              key={item.name}
-              onClick={() => setActivePage(item.name)}
-              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${
-                activePage === item.name
-                  ? "bg-[#16A37A] text-white shadow-lg shadow-emerald-900/20"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <Icon size={19} />
-              {item.name}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* AI TUTOR */}
-      <div className="mt-8 hidden rounded-2xl border border-[#16A37A]/20 bg-[#16A37A]/10 p-4 md:block">
-        <Sparkles className="mb-3 text-[#16A37A]" size={22} />
-
-        <h3 className="font-semibold">AI Finance Tutor</h3>
-
-        <p className="mt-2 text-xs leading-5 text-slate-400">
-          Your personal assistant for learning finance.
-        </p>
-
-        <button
-          onClick={() => setActivePage("AI Assistant")}
-          className="mt-4 w-full rounded-lg bg-[#16A37A] py-2 text-sm font-medium text-white hover:bg-[#128563]"
-        >
-          Explore AI
-        </button>
-      </div>
-
-      {/* SETTINGS */}
-      <button
-        onClick={() => setActivePage("Settings")}
-        className="mt-6 hidden items-center gap-3 text-sm text-slate-400 hover:text-white md:flex"
-      >
-        <Settings size={19} />
-        Settings
-      </button>
-    </aside>
+        <NavLink to="/settings" onClick={onClose} className={({ isActive }) => `nav-link settings-link${isActive ? " active" : ""}`}>
+          <Settings size={18} strokeWidth={1.8} /><span>Settings</span>
+        </NavLink>
+        <div className="sidebar-user">
+          <div className="avatar">{profileName.charAt(0).toUpperCase()}</div>
+          <div className="sidebar-user-copy"><strong>{profileName}</strong><span>Personal account</span></div>
+          <span className="online-dot" aria-label="Online" />
+        </div>
+      </aside>
+    </>
   );
 }
 

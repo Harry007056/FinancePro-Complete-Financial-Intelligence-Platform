@@ -1,75 +1,31 @@
-# React + TypeScript + Vite
+# FinancePro frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+FinancePro is a responsive financial-planning and education demo built with React 19, TypeScript, Vite, Tailwind CSS, React Router, Lucide, and Recharts. All financial and portfolio values are illustrative; no live market feed or financial account is connected.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Use `npm run build` for a production TypeScript check and Vite build, and `npm run lint` for ESLint.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Frontend features
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Responsive dashboard, collapsible navigation, page search, and light/dark themes.
+- Ten interactive financial calculators with reusable formulas in `src/utils/finance/calculations.ts`.
+- Personal finance demo transactions with Zod validation and browser-local persistence.
+- Illustrative investment portfolio and filterable financial learning lessons.
+- Assistant chat UI with labelled demo replies when the configured assistant endpoint is unavailable.
+- Settings for profile, theme, display currency, notifications, and privacy mode.
 
+## API integration
+
+The Axios client in `src/services/apiClient.ts` reads `VITE_API_BASE_URL` and defaults to `/api`. Set this variable in a local `.env` file when connecting a backend, for example:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:3000/api
 ```
+
+The frontend never stores or sends an API key. Service modules in `src/services/` define the intended authentication, dashboard, transaction, calculator, investment, and assistant API boundaries. Demo interactions remain client-side until those endpoints are implemented.
