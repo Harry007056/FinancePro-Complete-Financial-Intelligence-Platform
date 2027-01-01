@@ -15,6 +15,7 @@ interface FieldDefinition {
   prefix?: string;
   suffix?: string;
   min?: number;
+  max?: number;
   step?: number;
 }
 interface CalculatorDefinition {
@@ -24,20 +25,20 @@ interface CalculatorDefinition {
   icon: string;
   fields: FieldDefinition[];
 }
-const money: FieldDefinition = { key: "amount", label: "Initial amount", prefix: "₹", min: 1, step: 1000 };
-const rate: FieldDefinition = { key: "rate", label: "Annual interest rate", suffix: "%", min: 0, step: 0.1 };
-const duration: FieldDefinition = { key: "years", label: "Investment period", suffix: "years", min: 1, step: 1 };
+const money: FieldDefinition = { key: "amount", label: "Initial amount", prefix: "₹", min: 1, max: 1_000_000_000_000, step: 1000 };
+const rate: FieldDefinition = { key: "rate", label: "Annual interest rate", suffix: "%", min: 0, max: 100, step: 0.1 };
+const duration: FieldDefinition = { key: "years", label: "Investment period", suffix: "years", min: 1, max: 100, step: 1 };
 const definitions: CalculatorDefinition[] = [
   { id: "emi", name: "EMI calculator", description: "Estimate monthly loan repayments.", icon: "⌂", fields: [{ ...money, label: "Loan amount" }, { ...rate, label: "Annual interest rate" }, { ...duration, label: "Loan tenure" }] },
-  { id: "compound", name: "Compound interest", description: "See how your investment may grow over time.", icon: "↗", fields: [money, rate, duration, { key: "frequency", label: "Compounds per year", min: 1, step: 1 }] },
+  { id: "compound", name: "Compound interest", description: "See how your investment may grow over time.", icon: "↗", fields: [money, rate, duration, { key: "frequency", label: "Compounds per year", min: 1, max: 365, step: 1 }] },
   { id: "simple", name: "Simple interest", description: "Calculate straightforward interest earnings.", icon: "%", fields: [money, rate, duration] },
-  { id: "sip", name: "SIP calculator", description: "Project a regular monthly investment.", icon: "◷", fields: [{ key: "monthly", label: "Monthly investment", prefix: "₹", min: 1, step: 500 }, rate, duration] },
+  { id: "sip", name: "SIP calculator", description: "Project a regular monthly investment.", icon: "◷", fields: [{ key: "monthly", label: "Monthly investment", prefix: "₹", min: 1, max: 1_000_000_000_000, step: 500 }, rate, duration] },
   { id: "fd", name: "FD calculator", description: "Estimate a fixed deposit maturity value.", icon: "▣", fields: [{ ...money, label: "Deposit amount" }, rate, duration] },
-  { id: "rd", name: "RD calculator", description: "Estimate returns from recurring deposits.", icon: "＋", fields: [{ key: "monthly", label: "Monthly deposit", prefix: "₹", min: 1, step: 500 }, rate, duration] },
+  { id: "rd", name: "RD calculator", description: "Estimate returns from recurring deposits.", icon: "＋", fields: [{ key: "monthly", label: "Monthly deposit", prefix: "₹", min: 1, max: 1_000_000_000_000, step: 500 }, rate, duration] },
   { id: "inflation", name: "Inflation calculator", description: "Understand the future cost of today's money.", icon: "◌", fields: [{ ...money, label: "Current cost" }, { ...rate, label: "Estimated annual inflation" }, duration] },
-  { id: "retirement", name: "Retirement planner", description: "Get a starting estimate for your retirement corpus.", icon: "◎", fields: [{ key: "expenses", label: "Current monthly expenses", prefix: "₹", min: 1, step: 1000 }, { ...rate, label: "Estimated annual inflation" }, { ...duration, label: "Years until retirement" }, { key: "currentSavings", label: "Current retirement savings", prefix: "₹", min: 0, step: 5000 }] },
-  { id: "eligibility", name: "Loan eligibility", description: "Estimate an affordable loan using your income.", icon: "✓", fields: [{ key: "income", label: "Monthly take-home income", prefix: "₹", min: 1, step: 1000 }, { ...rate, label: "Annual interest rate" }, { ...duration, label: "Loan tenure" }, { key: "obligations", label: "Existing monthly EMIs", prefix: "₹", min: 0, step: 1000 }] },
-  { id: "networth", name: "Net worth", description: "Get a snapshot of assets minus liabilities.", icon: "◇", fields: [{ key: "assets", label: "Total assets", prefix: "₹", min: 0, step: 5000 }, { key: "liabilities", label: "Total liabilities", prefix: "₹", min: 0, step: 5000 }] },
+  { id: "retirement", name: "Retirement planner", description: "Get a starting estimate for your retirement corpus.", icon: "◎", fields: [{ key: "expenses", label: "Current monthly expenses", prefix: "₹", min: 1, max: 1_000_000_000_000, step: 1000 }, { ...rate, label: "Estimated annual inflation" }, { ...duration, label: "Years until retirement" }, { key: "currentSavings", label: "Current retirement savings", prefix: "₹", min: 0, max: 1_000_000_000_000, step: 5000 }] },
+  { id: "eligibility", name: "Loan eligibility", description: "Estimate an affordable loan using your income.", icon: "✓", fields: [{ key: "income", label: "Monthly take-home income", prefix: "₹", min: 1, max: 1_000_000_000_000, step: 1000 }, { ...rate, label: "Annual interest rate" }, { ...duration, label: "Loan tenure" }, { key: "obligations", label: "Existing monthly EMIs", prefix: "₹", min: 0, max: 1_000_000_000_000, step: 1000 }] },
+  { id: "networth", name: "Net worth", description: "Get a snapshot of assets minus liabilities.", icon: "◇", fields: [{ key: "assets", label: "Total assets", prefix: "₹", min: 0, max: 1_000_000_000_000, step: 5000 }, { key: "liabilities", label: "Total liabilities", prefix: "₹", min: 0, max: 1_000_000_000_000, step: 5000 }] },
 ];
 const defaults: Record<string, number> = { amount: 1000000, rate: 8.5, years: 10, frequency: 4, monthly: 10000, expenses: 45000, currentSavings: 500000, income: 80000, obligations: 10000, assets: 2500000, liabilities: 650000 };
 
@@ -72,9 +73,17 @@ function Calculators() {
     setValidation("");
   }
   function calculate() {
-    const invalid = selected.fields.find((field) => !Number.isFinite(inputs[field.key]) || inputs[field.key] < (field.min ?? 0));
+    const invalid = selected.fields.find((field) => !Number.isFinite(inputs[field.key]) || inputs[field.key] < (field.min ?? 0) || (field.max !== undefined && inputs[field.key] > field.max));
     if (invalid) {
-      setValidation(`${invalid.label} must be ${invalid.min ? `at least ${invalid.min}` : "zero or greater"}.`);
+      const minimum = invalid.min ? `at least ${invalid.min}` : "zero or greater";
+      const maximum = invalid.max === undefined ? "" : ` and no more than ${invalid.max}`;
+      setValidation(`${invalid.label} must be ${minimum}${maximum}.`);
+      setResult(null);
+      return;
+    }
+    const nonInteger = selected.fields.find((field) => field.step === 1 && !Number.isInteger(inputs[field.key]));
+    if (nonInteger) {
+      setValidation(`${nonInteger.label} must be a whole number.`);
       setResult(null);
       return;
     }
@@ -103,7 +112,7 @@ function Calculators() {
         </aside>
         <div className="calculator-workspace">
           <Panel title={selected.name} subtitle={selected.description} className="calculator-form-panel" action={<span className="secure-label"><ShieldCheck size={14} /> On-device calculation</span>}>
-            <div className="calculator-fields">{selected.fields.map((field) => <label className="field-group" key={field.key}><span>{field.label}</span><div className="input-with-affix">{field.prefix && <span className="input-prefix">{field.prefix}</span>}<input type="number" min={field.min ?? 0} step={field.step ?? "any"} value={inputs[field.key]} onChange={(event) => setInputs({ ...inputs, [field.key]: Number(event.target.value) })} />{field.suffix && <span className="input-suffix">{field.suffix}</span>}</div></label>)}</div>
+            <div className="calculator-fields">{selected.fields.map((field) => <label className="field-group" key={field.key}><span>{field.label}</span><div className="input-with-affix">{field.prefix && <span className="input-prefix">{field.prefix}</span>}<input type="number" min={field.min ?? 0} max={field.max} step={field.step ?? "any"} value={inputs[field.key]} onChange={(event) => setInputs({ ...inputs, [field.key]: Number(event.target.value) })} />{field.suffix && <span className="input-suffix">{field.suffix}</span>}</div></label>)}</div>
             {validation && <p className="form-error" role="alert">{validation}</p>}
             <div className="calculator-actions"><button className="button button-primary" onClick={calculate}><CalculatorIcon size={16} />Calculate</button><button className="button button-secondary" onClick={reset}><RotateCcw size={15} />Reset</button></div>
           </Panel>

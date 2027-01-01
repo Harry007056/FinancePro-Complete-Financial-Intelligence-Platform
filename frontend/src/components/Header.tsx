@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Bell, ChevronDown, Menu, Moon, Search, Sun } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const searchablePages = [
   { label: "Dashboard", to: "/" },
@@ -22,7 +22,9 @@ function Header({ light, onToggleTheme, onMenuClick }: HeaderProps) {
   const [query, setQuery] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const profileName = localStorage.getItem("financepro-name") || "Alex Morgan";
+  const currentPage = searchablePages.find((page) => page.to === location.pathname)?.label ?? "Dashboard";
   const matches = useMemo(
     () => query.trim() ? searchablePages.filter((page) => page.label.toLowerCase().includes(query.toLowerCase())) : [],
     [query],
@@ -36,7 +38,7 @@ function Header({ light, onToggleTheme, onMenuClick }: HeaderProps) {
   return (
     <header className="topbar">
       <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={onMenuClick}><Menu size={20} /></button>
-      <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>Overview</strong></div>
+      <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{currentPage}</strong></div>
       <div className="topbar-actions">
         <div className="search-wrap">
           <Search size={16} />

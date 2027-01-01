@@ -45,6 +45,7 @@ a { color: inherit; text-decoration: none; }
 .app-shell.sidebar-is-collapsed { grid-template-columns: 78px minmax(0, 1fr); }
 .app-main { min-width: 0; }
 .page-content { width: min(100%, 1500px); min-height: calc(100vh - 66px); margin: 0 auto; padding: 34px 42px 18px; }
+.page-loading { min-height: 240px; display: grid; place-items: center; color: var(--muted); font-size: 11px; }
 .page-stack { display: flex; flex-direction: column; gap: 22px; }
 .app-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 42px; padding: 18px 0 5px; border-top: 1px solid var(--border); color: var(--faint); font-size: 11px; }
 

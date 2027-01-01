@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
-import Dashboard from "./pages/Dashboard";
-import Calculators from "./pages/Calculators";
-import PersonalFinance from "./pages/PersonalFinance";
-import Investments from "./pages/Investments";
-import Education from "./pages/Education";
-import Assistant from "./pages/Assistant";
-import Settings from "./pages/Settings";
+
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Calculators = lazy(() => import("./pages/Calculators"));
+const PersonalFinance = lazy(() => import("./pages/PersonalFinance"));
+const Investments = lazy(() => import("./pages/Investments"));
+const Education = lazy(() => import("./pages/Education"));
+const Assistant = lazy(() => import("./pages/Assistant"));
+const Settings = lazy(() => import("./pages/Settings"));
 
 function AppLayout() {
   const [light, setLight] = useState(
@@ -45,16 +46,18 @@ function AppLayout() {
           onMenuClick={() => setSidebarOpen((open) => !open)}
         />
         <main className="page-content">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/calculators" element={<Calculators />} />
-            <Route path="/finance" element={<PersonalFinance />} />
-            <Route path="/investments" element={<Investments />} />
-            <Route path="/education" element={<Education />} />
-            <Route path="/assistant" element={<Assistant />} />
-            <Route path="/settings" element={<Settings light={light} onToggleTheme={toggleTheme} />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense fallback={<div className="page-loading" role="status">Loading your workspace…</div>}>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/calculators" element={<Calculators />} />
+              <Route path="/finance" element={<PersonalFinance />} />
+              <Route path="/investments" element={<Investments />} />
+              <Route path="/education" element={<Education />} />
+              <Route path="/assistant" element={<Assistant />} />
+              <Route path="/settings" element={<Settings light={light} onToggleTheme={toggleTheme} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
           <footer className="app-footer">FinancePro · Your financial picture, made clearer. <span>Illustrative demo data · Not financial advice</span></footer>
         </main>
       </div>

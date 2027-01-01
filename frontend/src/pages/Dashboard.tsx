@@ -31,10 +31,11 @@ const transactions = [
 
 function Dashboard() {
   const [showDemoNotice, setShowDemoNotice] = useState(true);
+  const profileName = localStorage.getItem("financepro-name") || "Alex Morgan";
   return (
     <div className="page-stack">
-      <PageHeading eyebrow="DECEMBER 2026 SAMPLE" title="Good morning, Alex" description="Here’s an illustrative snapshot of your finances." action={<Link className="button button-primary" to="/finance"><Plus size={16} />Add transaction</Link>} />
-      {showDemoNotice && <div className="demo-notice"><span className="demo-spark"><Sparkles size={14} /></span><span><strong>Demo workspace</strong> — These sample numbers are illustrative and can be changed in Personal finance.</span><button onClick={() => setShowDemoNotice(false)}>Got it</button></div>}
+      <PageHeading eyebrow="DECEMBER 2026 SAMPLE" title={`Good morning, ${profileName.split(" ")[0]}`} description="Here’s an illustrative snapshot of your finances." action={<Link className="button button-primary" to="/finance"><Plus size={16} />Add transaction</Link>} />
+      {showDemoNotice && <div className="demo-notice"><span className="demo-spark"><Sparkles size={14} /></span><span><strong>Demo workspace</strong> — These figures are illustrative; manage demo transactions in Personal finance.</span><button onClick={() => setShowDemoNotice(false)}>Got it</button></div>}
       <div className="stats-grid">
         <StatCard label="Total balance" value={formatCurrency(248650)} change="+8.2%" icon={Wallet} tone="violet" footnote="compared with May" />
         <StatCard label="Monthly income" value={formatCurrency(78500)} change="+4.1%" icon={TrendingUp} tone="cyan" footnote="compared with May" />

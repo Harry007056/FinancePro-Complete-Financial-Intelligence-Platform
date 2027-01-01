@@ -46,10 +46,11 @@ export function calculateFd(principal: number, annualRate: number, years: number
 
 export function calculateRd(monthly: number, annualRate: number, years: number): CalculationResult {
   const months = years * 12;
-  const rate = annualRate / 1200;
-  const total = rate === 0 ? monthly * months : monthly * (((1 + rate) ** months - 1) / rate) * (1 + rate);
+  const quarterlyRate = annualRate / 400;
+  const monthlyRate = quarterlyRate === 0 ? 0 : (1 + quarterlyRate) ** (1 / 3) - 1;
+  const total = monthlyRate === 0 ? monthly * months : monthly * (((1 + monthlyRate) ** months - 1) / monthlyRate);
   const principal = monthly * months;
-  return { principal, interest: total - principal, total, monthly, maturity: total, formula: "Maturity ≈ M × (((1 + i)ⁿ − 1) ÷ i) × (1 + i)", steps: [`Monthly deposit: ${monthly.toFixed(2)}`, `Total deposits: ${months} × ${monthly} = ${principal.toFixed(2)}`, `Estimated maturity: ${total.toFixed(2)}`, `Estimated interest: ${(total - principal).toFixed(2)}`] };
+  return { principal, interest: total - principal, total, monthly, maturity: total, detail: "Quarterly compounding estimate with end-of-month deposits", formula: "FV ≈ M × (((1 + q)ⁿ − 1) ÷ q), q = (1 + annual rate ÷ 4)^(1/3) − 1", steps: [`Monthly deposit: ${monthly.toFixed(2)}`, `Total deposits: ${months} × ${monthly} = ${principal.toFixed(2)}`, `Effective monthly rate equivalent to quarterly compounding: ${(monthlyRate * 100).toFixed(4)}%`, `Estimated maturity: ${total.toFixed(2)}`, `Estimated interest: ${(total - principal).toFixed(2)}`] };
 }
 
 export function calculateInflation(amount: number, annualRate: number, years: number): CalculationResult {
